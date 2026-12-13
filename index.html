@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Проверка безопасности...</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body {
+      background-color: #f9f9f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+    .captcha-box {
+      background: #fff;
+      border: 1px solid #d3d3d3;
+      border-radius: 4px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+    }
+    .checkbox {
+      width: 28px;
+      height: 28px;
+      border: 2px solid #c1c1c1;
+      border-radius: 2px;
+      background: #fff;
+    }
+    .label { font-size: 16px; color: #222; }
+    .logo { margin-left: 30px; text-align: center; font-size: 10px; color: #777; }
+    .logo-icon {
+      width: 26px; height: 26px; margin: 0 auto 4px;
+      border: 3px solid #4a90e2; border-top-color: transparent; border-radius: 50%;
+    }
+    #screamer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+    }
+    #screamer img {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      animation: shake 0.08s infinite;
+    }
+    @keyframes shake {
+      0% { transform: translate(0, 0) scale(1.05); filter: invert(0); }
+      25% { transform: translate(-15px, 10px) scale(1.15); filter: invert(1); }
+      50% { transform: translate(15px, -10px) scale(1.1); filter: invert(0); }
+      75% { transform: translate(-10px, -15px) scale(1.2); filter: invert(1); }
+      100% { transform: translate(10px, 15px) scale(1.05); filter: invert(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="captcha-box" id="trap">
+    <div class="checkbox"></div>
+    <div class="label">Я не робот</div>
+    <div class="logo">
+      <div class="logo-icon"></div>
+      Проверка
+    </div>
+  </div>
+
+  <div id="screamer">
+    <img src="https://wikimedia.org" alt="">
+  </div>
+
+  <script>
+    const trap = document.getElementById('trap');
+    const screamer = document.getElementById('screamer');
+
+    function playLoudScream() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(1.0, ctx.currentTime);
+      gain.connect(ctx.destination);
+
+      [420, 890, 1450, 2100].forEach(freq => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.6, ctx.currentTime + 0.15);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.7, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        osc.start();
+      });
+    }
+
+    trap.addEventListener('click', () => {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      trap.style.display = 'none';
+      screamer.style.display = 'flex';
+      playLoudScream();
+    });
+  </script>
+
+</body>
+</html>
